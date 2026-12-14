@@ -87,7 +87,6 @@ final class SystemTabHost: UITabBarController, UITabBarControllerDelegate {
   @available(iOS 26.0, *)
   private var hasCompactBottomBar: Bool {
     guard !resizing, view.window != nil, traitCollection.userInterfaceIdiom == .phone else { return false }
-    if #available(iOS 27.1, *), traitCollection.verticalBarEdge != .unspecified { return false }
     let frame = tabBar.convert(tabBar.bounds, to: view)
     return !frame.isEmpty && frame.width > frame.height && frame.midY > view.bounds.midY
   }
@@ -154,46 +153,10 @@ final class SystemTabHost: UITabBarController, UITabBarControllerDelegate {
       }
     }
     var rail: CGRect?
-    if #available(iOS 27.1, *), !overlay.isHidden, !isTabBarHidden,
-       traitCollection.verticalBarEdge != .unspecified {
-      rail = verticalRailFrame(in: window)
-    }
     guard abs(top - nativeTabTopInset) > 0.5 || rail != nativeTabRailFrame else { return }
     nativeTabTopInset = top
     nativeTabRailFrame = rail
     geometryChanged?()
-  }
-
-  @available(iOS 27.1, *)
-  private func verticalRailFrame(in window: UIWindow) -> CGRect? {
-    // The public tabBar can span the entire reserved side lane. Find the
-    // nearest common container of the visible destination buttons instead.
-    // This uses UIView geometry and semantics without depending on UIKit's
-    // internal view classes or the thickness of its material border.
-    let rtl = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
-    let left = (traitCollection.verticalBarEdge == .leading) != rtl
-    let count = orderedIDs.count
-    guard count > 1 else { return nil }
-    var rail: CGRect?
-    func inspect(_ node: UIView) -> Set<CGFloat> {
-      guard !node.isHidden, node.alpha > 0.01 else { return [] }
-      let frame = node.convert(node.bounds, to: window)
-      let onSide = (frame.midX < window.bounds.midX) == left
-      var centers = Set<CGFloat>()
-      for child in node.subviews { centers.formUnion(inspect(child)) }
-      if centers.isEmpty, !frame.isEmpty, onSide,
-         node is UIControl || node.accessibilityTraits.contains(.button) {
-        centers.insert(frame.midY)
-      }
-      if centers.count == count, onSide, frame.height > frame.width,
-         !frame.isEmpty, window.bounds.contains(frame),
-         frame.width < (rail?.width ?? .greatestFiniteMagnitude) {
-        rail = frame
-      }
-      return centers
-    }
-    _ = inspect(view)
-    return rail
   }
 
   private func prepare(_ args: [String: Any]) -> Bool {

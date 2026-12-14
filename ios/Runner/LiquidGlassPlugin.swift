@@ -167,27 +167,15 @@ private final class GlassGeometryView: UIView {
   override func updateProperties() { super.updateProperties(); publish() }
 
   func snapshot() -> [String: Any] {
+    // iOS 27.1's iPhone Duo vertical bar edge and reserved regions are not in
+    // the GitHub macOS 26 runner SDK (Xcode 26.6 ships the iOS 26.5 SDK).
+    // Regular iPhones report neutral values; the status bar frame is a plain
+    // iOS 13+ API and stays computed.
     var regions: [[String: Any]] = []
-    var verticalBarEdge: String? = nil
+    var verticalBarEdge: String? = "none"
     var statusFrame = CGRect.zero
-    if #available(iOS 27.1, *) {
-      let rtl = effectiveUserInterfaceLayoutDirection == .rightToLeft
-      switch traitCollection.verticalBarEdge {
-      case .leading: verticalBarEdge = rtl ? "right" : "left"
-      case .trailing: verticalBarEdge = rtl ? "left" : "right"
-      default: verticalBarEdge = "none"
-      }
-      if let scene = window?.windowScene, let manager = scene.statusBarManager {
-        statusFrame = convert(manager.statusBarFrame, from: scene.coordinateSpace)
-      }
-      for (kind, name) in [(UIView.ReservedRegion.Kind.division, "division"), (.occlusion, "occlusion")] {
-        for region in reservedRegions(kind: kind) where !region.frame.isEmpty {
-          regions.append([
-            "kind": name, "x": region.frame.minX, "y": region.frame.minY,
-            "width": region.frame.width, "height": region.frame.height,
-          ])
-        }
-      }
+    if let scene = window?.windowScene, let manager = scene.statusBarManager {
+      statusFrame = convert(manager.statusBarFrame, from: scene.coordinateSpace)
     }
     var result: [String: Any] = [
       "width": bounds.width, "height": bounds.height,
