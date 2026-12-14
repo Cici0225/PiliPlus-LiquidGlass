@@ -290,20 +290,6 @@ class HeaderControl extends StatefulWidget {
         withContent: ReportOptions.liveDanmakuReportCheck,
         contentRequired: ReportOptions.liveDanmakuReportCheck,
         (reasonType, reasonDesc, banUid) {
-          // if (banUid) {
-          //   final filter = ctr.filters;
-          //   if (filter.dmUid.add(extra.mid)) {
-          //     filter.count++;
-          //     GStorage.localCache.put(
-          //       LocalCacheKey.danmakuFilterRules,
-          //       filter,
-          //     );
-          //   }
-          //   DanmakuFilterHttp.danmakuFilterAdd(
-          //     filter: extra.mid,
-          //     type: 2,
-          //   );
-          // }
           return LiveHttp.liveDmReport(
             roomId: roomId,
             mid: extra.mid,
@@ -1307,7 +1293,6 @@ class HeaderControlState extends State<HeaderControl>
                             Platform.isWindows ? RegExp(r'[<>:/\\|?*"]') : '/',
                             '_',
                           );
-                  // Reserved characters may not be used in file names. See: https://docs.microsoft.com/en-us/windows/win32/fileio/naming-a-file#naming-conventions
                   StorageUtils.saveBytes2File(name: name, bytes: bytes);
                 } catch (e, s) {
                   Utils.reportError(e, s);
@@ -1664,7 +1649,6 @@ class HeaderControlState extends State<HeaderControl>
                           style: const TextStyle(
                             fontSize: 10.5,
                             letterSpacing: 0,
-                            // fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
@@ -1883,6 +1867,14 @@ class HeaderControlState extends State<HeaderControl>
         ),
         title: title ?? const SizedBox.shrink(),
         actions: [
+          Obx(() {
+            final enabled = plPlayerController.onlyPlayAudio.value;
+            return glassPlayerButton(
+              '${enabled ? '关闭' : ''}听视频',
+              enabled ? Icons.music_note : Icons.music_note_outlined,
+              plPlayerController.toggleOnlyPlayAudio,
+            );
+          }),
           glassPlayerButton(
             '发弹幕',
             Icons.comment_outlined,
@@ -1953,7 +1945,6 @@ class HeaderControlState extends State<HeaderControl>
             right: Row(
               mainAxisSize: .min,
               children: [
-                // show current datetime
                 ...?timeBatteryWidgets,
                 if (PlatformUtils.isDesktop && !plPlayerController.isDesktopPip)
                   Obx(() {
