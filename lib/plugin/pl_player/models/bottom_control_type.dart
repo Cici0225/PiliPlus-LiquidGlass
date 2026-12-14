@@ -10,6 +10,7 @@ enum BottomControlType {
   fullscreen,
   viewPoints,
   superResolution,
+  frameInterpolation,
   dmChart,
   qa,
   aiTranslate,
