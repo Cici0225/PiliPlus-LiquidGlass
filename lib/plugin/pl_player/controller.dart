@@ -11,6 +11,7 @@ import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/video.dart';
 import 'package:PiliPlus/models/common/account_type.dart';
 import 'package:PiliPlus/models/common/audio_normalization.dart';
+import 'package:PiliPlus/models/common/frame_interpolation_type.dart';
 import 'package:PiliPlus/models/common/super_resolution_type.dart';
 import 'package:PiliPlus/models/common/video/video_type.dart';
 import 'package:PiliPlus/models/user/danmaku_rule.dart';
@@ -850,6 +851,54 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
   }
 
+  /// 补帧（运动插帧）目标帧率，60/120，仅 iOS 26+ 生效。
+  late final Rx<FrameInterpolationType> frameInterpolationType =
+      Pref.frameInterpolationType.obs;
+  Future<void> setFrameInterpolation([FrameInterpolationType? type]) async {
+    if (type == null) {
+      type = frameInterpolationType.value;
+    } else {
+      frameInterpolationType.value = type;
+      if (!tempPlayerConf) {
+        setting.put(SettingBoxKey.frameInterpolationType, type.index);
+      }
+    }
+    if (!Platform.isIOS) {
+      return;
+    }
+    final controller = _videoController;
+    if (controller == null) {
+      return;
+    }
+    await controller.setFrameInterpolation(
+      enabled: type.enabled,
+      targetFps: type.targetFps,
+    );
+  }
+
+  /// 听视频：切换后重新以当前进度加载当前媒体（音频分离源只取音频流）。
+  Future<void> toggleOnlyPlayAudio() async {
+    onlyPlayAudio.toggle();
+    final pos = position.value;
+    await setDataSource(
+      dataSource,
+      isLive: isLive,
+      autoplay: _autoPlay,
+      seekTo: Duration(seconds: pos),
+      speed: playbackSpeed,
+      width: width,
+      height: height,
+      isVertical: _isVertical,
+      aid: _aid,
+      bvid: _bvid,
+      cid: cid,
+      epid: _epid,
+      seasonId: _seasonId,
+      pgcType: _pgcType,
+      videoType: _videoType,
+    );
+  }
+
   Future<Player> _initPlayer() async {
     assert(_videoPlayerController == null);
     final opt = {
@@ -925,6 +974,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       _videoPlayerController = player;
       if (isAnim && superResolutionType.value != .disable) {
         await setShader();
+      }
+      if (frameInterpolationType.value.enabled) {
+        await setFrameInterpolation();
       }
     }
 
