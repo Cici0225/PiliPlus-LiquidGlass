@@ -2416,7 +2416,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   }
 
   static const _overlaySpacing = 5.0;
-  static const _actionItemWidth = 41.0;
+  static const _actionItemWidth = 40.0;
   static const _actionItemHeight = 35.0 - _triangleHeight;
 
   DanmakuItem<DanmakuExtra>? _suspendedDm;
