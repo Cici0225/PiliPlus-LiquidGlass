@@ -25,6 +25,7 @@ import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/models/common/sponsor_block/action_type.dart';
 import 'package:PiliPlus/models/common/sponsor_block/post_segment_model.dart';
 import 'package:PiliPlus/models/common/sponsor_block/segment_type.dart';
+import 'package:PiliPlus/models/common/frame_interpolation_type.dart';
 import 'package:PiliPlus/models/common/super_resolution_type.dart';
 import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/video/play/url.dart';
@@ -540,6 +541,49 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         },
       ),
 
+      /// 补帧（高帧率）
+      BottomControlType.frameInterpolation => Obx(
+        () {
+          final type = plPlayerController.frameInterpolationType.value;
+          return PopupMenuButton<FrameInterpolationType>(
+            tooltip: '高帧率',
+            requestFocus: false,
+            initialValue: type,
+            color: Colors.black.withValues(alpha: 0.8),
+            itemBuilder: (context) {
+              return FrameInterpolationType.values
+                  .map(
+                    (type) => PopupMenuItem<FrameInterpolationType>(
+                      height: 35,
+                      padding: const EdgeInsets.only(left: 30),
+                      value: type,
+                      onTap: () =>
+                          plPlayerController.setFrameInterpolation(type),
+                      child: Text(
+                        type.label,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Center(
+                widthFactor: 1,
+                child: Text(
+                  type.label,
+                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+
       /// 分段信息
       BottomControlType.viewPoints => Obx(
         () {
@@ -910,6 +954,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           if (!plPlayerController.isFileSource && anySeason) (.episode, '选集'),
           (.fit, '画面比例'),
           if (plPlayerController.isAnim) (.superResolution, '超分辨率'),
+          if (Platform.isIOS) (.frameInterpolation, '高帧率'),
           if (plPlayerController.showViewPoints &&
               videoDetailController.viewPointList.isNotEmpty)
             (.viewPoints, '分段信息'),
@@ -945,8 +990,11 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         ),
         actions: [
           for (final type in [
+            if (!plPlayerController.isFileSource && anySeason)
+              BottomControlType.episode,
             BottomControlType.subtitle,
             BottomControlType.speed,
+            if (Platform.isIOS) BottomControlType.frameInterpolation,
             BottomControlType.qa,
             BottomControlType.fullscreen,
           ])
@@ -971,6 +1019,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final List<BottomControlType> userSpecifyItemRight = [
       if (isNotFileSource && plPlayerController.showDmChart) .dmChart,
       if (plPlayerController.isAnim) .superResolution,
+      if (Platform.isIOS) .frameInterpolation,
       if (plPlayerController.showViewPoints) .viewPoints,
       if (isNotFileSource && anySeason) .episode,
       if (flag) .fit,
@@ -1966,17 +2015,32 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                               ),
                             );
                           });
-                          return GlassCapabilities.isIOS && !isLive
-                              ? GlassSurface(radius: 28, child: button)
-                              : DecoratedBox(
-                                  decoration: const BoxDecoration(
-                                    color: Color(0x45000000),
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(8),
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (introController.isShowOnlineTotal)
+                                Obx(
+                                  () => Text(
+                                    '${introController.total.value}人正在看',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
                                     ),
                                   ),
-                                  child: button,
-                                );
+                                ),
+                              GlassCapabilities.isIOS && !isLive
+                                  ? GlassSurface(radius: 28, child: button)
+                                  : DecoratedBox(
+                                      decoration: const BoxDecoration(
+                                        color: Color(0x45000000),
+                                        borderRadius: BorderRadius.all(
+                                          Radius.circular(8),
+                                        ),
+                                      ),
+                                      child: button,
+                                    ),
+                            ],
+                          );
                         },
                       ),
                     ),
@@ -2352,7 +2416,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   }
 
   static const _overlaySpacing = 5.0;
-  static const _actionItemWidth = 40.0;
+  static const _actionItemWidth = 41.0;
   static const _actionItemHeight = 35.0 - _triangleHeight;
 
   DanmakuItem<DanmakuExtra>? _suspendedDm;
