@@ -234,7 +234,9 @@ class MainController extends GetxController
         (GStorage.setting.get(SettingBoxKey.navBarSort) as List?)?.fromCast();
     late final List<NavigationBarType> navigationBars;
     if (navBarSort == null || navBarSort.isEmpty) {
-      navigationBars = NavigationBarType.values;
+      navigationBars = NavigationBarType.values
+          .where((e) => e.defaultVisible)
+          .toList();
     } else {
       navigationBars = navBarSort
           .map(NavigationBarType.values.elementAt)
@@ -319,7 +321,7 @@ class MainController extends GetxController
           () => switch (currentNav) {
             .home => homeController.showRefresh(),
             .dynamics => dynamicController.showRefresh(),
-            .mine => null,
+            _ => null,
           },
         );
       } else {
