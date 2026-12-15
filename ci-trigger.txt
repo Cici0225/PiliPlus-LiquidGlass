@@ -1,0 +1,5 @@
+# CI Trigger
+
+本文件用于手动触发 Build iOS (FRC) workflow（push 即重跑）。
+
+Last trigger: 2026-12-15 11:45 CST
