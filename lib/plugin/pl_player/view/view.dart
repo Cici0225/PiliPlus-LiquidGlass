@@ -937,6 +937,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     };
 
     if (grouped) {
+      final showEpisodeNav = plPlayerController.isFileSource || anySeason;
       Widget control(BottomControlType type) => SizedBox(
         height: extrasOnly
             ? math.max(44, MediaQuery.textScalerOf(context).scale(16) + 8)
@@ -947,7 +948,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       );
       if (extrasOnly) {
         final extras = <(BottomControlType, String)>[
-          if (plPlayerController.isFileSource || anySeason) ...[
+          if (showEpisodeNav) ...[
             (.pre, '上一集'),
             (.next, '下一集'),
           ],
@@ -973,10 +974,22 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         );
       }
       return GlassPlayerTransportRow(
+        previous: showEpisodeNav
+            ? SizedBox.square(
+                dimension: 44,
+                child: progressWidget(.pre),
+              )
+            : null,
         play: SizedBox.square(
           dimension: 44,
           child: progressWidget(.playOrPause),
         ),
+        next: showEpisodeNav
+            ? SizedBox.square(
+                dimension: 44,
+                child: progressWidget(.next),
+              )
+            : null,
         time: Obx(
           () => Text(
             '${DurationUtils.formatDuration(plPlayerController.position.value)} / '
