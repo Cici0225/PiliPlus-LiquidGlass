@@ -430,10 +430,18 @@ class GlassPlayerTransportRow extends StatelessWidget {
     required this.play,
     required this.time,
     required this.actions,
+    this.previous,
+    this.next,
   });
   final Widget play;
   final Widget time;
   final List<Widget> actions;
+
+  /// Optional episode navigation shown directly left of [play].
+  final Widget? previous;
+
+  /// Optional episode navigation shown directly right of [play].
+  final Widget? next;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -443,16 +451,26 @@ class GlassPlayerTransportRow extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: actions,
       );
+      final playGroup = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (previous != null) previous!,
+          play,
+          if (next != null) next!,
+        ],
+      );
       final textScale = MediaQuery.textScalerOf(context).scale(13) / 13;
       final timeWidth = 110 * textScale;
-      if (constraints.maxWidth < 44 + timeWidth + actions.length * 48) {
+      final navCount = (previous != null ? 1 : 0) + (next != null ? 1 : 0);
+      final playWidth = 44.0 * (1 + navCount);
+      if (constraints.maxWidth < playWidth + timeWidth + actions.length * 48) {
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Row(
               children: [
-                play,
+                playGroup,
                 const SizedBox(width: 6),
                 Expanded(child: time),
               ],
@@ -463,7 +481,7 @@ class GlassPlayerTransportRow extends StatelessWidget {
       }
       return Row(
         children: [
-          play,
+          playGroup,
           const SizedBox(width: 6),
           Expanded(child: time),
           controls,
