@@ -948,14 +948,10 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       );
       if (extrasOnly) {
         final extras = <(BottomControlType, String)>[
-          if (showEpisodeNav) ...[
-            (.pre, '上一集'),
-            (.next, '下一集'),
-          ],
+          (.speed, '倍速播放'),
           if (!plPlayerController.isFileSource && anySeason) (.episode, '选集'),
           (.fit, '画面比例'),
           if (plPlayerController.isAnim) (.superResolution, '超分辨率'),
-          if (Platform.isIOS) (.frameInterpolation, '高帧率'),
           if (plPlayerController.showViewPoints &&
               videoDetailController.viewPointList.isNotEmpty)
             (.viewPoints, '分段信息'),
@@ -1006,7 +1002,6 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             if (!plPlayerController.isFileSource && anySeason)
               BottomControlType.episode,
             BottomControlType.subtitle,
-            BottomControlType.speed,
             if (Platform.isIOS) BottomControlType.frameInterpolation,
             BottomControlType.qa,
             BottomControlType.fullscreen,
