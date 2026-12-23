@@ -18,7 +18,12 @@ class GlassScrollController extends ChangeNotifier {
   ScrollPosition? get position => _readPosition?.call();
 
   void update(double offset) {
-    final blur = (offset / 64).clamp(0.0, 1.0);
+    // Quantize the blur to quarter steps. A continuous value rebuilt the
+    // header and replaced the BackdropFilter radius on every scroll frame
+    // in the first 64px, which is exactly where the raster cost spikes.
+    // Four steps keep the fade gradual while letting the filter be reused
+    // between steps.
+    final blur = ((offset / 64).clamp(0.0, 1.0) * 4).round() / 4;
     final compact = _compact.value ? offset > 12 : offset >= 64;
     if (blur == _blur && compact == _compact.value) return;
     _blur = blur;

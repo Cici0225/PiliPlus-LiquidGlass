@@ -102,13 +102,13 @@ class GlassPageBar extends StatelessWidget {
               top: 0,
               left: 0,
               right: 0,
-              bottom: -28,
+              bottom: -20,
               child: IgnorePointer(
                 child: GlassFeatheredBackdrop(
                   solidExtent: solidExtent,
-                  featherExtent: extent + 28 - solidExtent,
+                  featherExtent: extent + 20 - solidExtent,
                   blur: 1,
-                  sigma: 18,
+                  sigma: 12,
                   tintOpacity: 0.18,
                   color: color,
                   opaque: false,

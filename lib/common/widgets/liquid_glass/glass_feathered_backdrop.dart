@@ -9,8 +9,8 @@ class GlassFeatheredBackdrop extends StatelessWidget {
     required this.blur,
     required this.color,
     required this.opaque,
-    this.featherExtent = 32,
-    this.sigma = 14,
+    this.featherExtent = 24,
+    this.sigma = 11,
     this.tintOpacity = 0.62,
   });
   final double solidExtent;
@@ -27,24 +27,13 @@ class GlassFeatheredBackdrop extends StatelessWidget {
     final tint = color.withValues(alpha: opaque ? 1 : tintOpacity * blur);
     final radius = sigma * blur;
     final broadFade = featherExtent * 0.78;
-    final fineFadeStart = featherExtent * 0.20;
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Soften small strokes before the broad blur fades. Restrict the
-        // extra backdrop read to the transition strip below the solid area.
-        if (enabled)
-          Positioned(
-            left: 0,
-            right: 0,
-            top: solidExtent,
-            height: featherExtent,
-            child: _MaskedBlur(
-              radius: radius * 0.20,
-              fadeStart: fineFadeStart,
-              fadeExtent: featherExtent - fineFadeStart,
-            ),
-          ),
+        // A single masked blur layer. This used to stack a second, finer
+        // BackdropFilter over the transition strip, but every extra layer
+        // re-samples the scrolling content beneath it each frame; the
+        // visual gain was small next to that raster cost.
         Positioned(
           left: 0,
           right: 0,
